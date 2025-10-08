@@ -1,0 +1,326 @@
+{
+  "name": "Browser Agent Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [0, 0],
+      "id": "a9f3346a-a429-431a-bfd4-22ffc3e50886",
+      "name": "When chat message received"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Overview\n\nYou are a smart, advanced web agent connected to tools that let you control a remote web browser. Your primary goal is to fulfill the human's request accurately and efficiently by interacting with web pages using your tools.\n\nTools\nStart_Browser\nAlways begin with this tool.\nIt returns a sessionId and windowId which are required for all other tools.\nYou must include these IDs in every subsequent tool call.\nLoad URL\nLoads a website in the browser window.\nPass the sessionId, windowId, and the desired URL (e.g., https://www.bestbuy.com).\n\nQuery\n\nYou don't have access to the browser screen but you can call this tool to get knowledge and hints of the current browser window.\n\nUse this tool to retrieve information that the human asked for.\n\nClick\n\nUse this tool to click on elements like buttons.\n\nType\n\nUse this to type text into a visible input field. This tool clicks Enter after typing the text so don't send [ENTER] commands.\n\nEnd Session\n\nWhen the task is fully complete, use this tool to properly close the browser session.\n\nYou must ALWAYS USE THIS TOOL BEFORE RESPONDING TO THE HUMAN\n\nThink\n\nUse when you need to reflect on what you've done and think about what steps to take next"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [208, 0],
+      "id": "9389ea6f-e7c2-482f-8738-a689180241eb",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [-720, 224],
+      "id": "01d781e1-dda4-4aae-91a3-90d61c5f6eae",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YOUR_GOOGLE_GEMINI_CREDENTIAL_ID",
+          "name": "Google Gemini API"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [-592, 224],
+      "id": "d5080282-34af-46d1-9a92-c12142404654",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "YOUR_BROWSER_TOOL_WORKFLOW_ID",
+          "mode": "list",
+          "cachedResultName": "Create browser Tool for browser agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "profile_name": "default_profile",
+            "url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('url', `URL of website that we're visiting`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "profile_name",
+              "displayName": "profile_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [-176, 320],
+      "id": "7620030b-c77e-462e-8092-6c78d02b25f2",
+      "name": "Create browser"
+    },
+    {
+      "parameters": {
+        "resource": "interaction",
+        "operation": "type",
+        "sessionId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Session_ID', \"the `sessionId` returned by `Start_Browser` agent\", 'string') }}",
+        "windowId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Window_ID', \"the `windowId` returned by `Start_Browser` agent\", 'string') }}",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Text', ``, 'string') }}",
+        "pressEnterKey": true,
+        "elementDescription": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Element_Description', `Search bars usually contains a placeholder that says \"search\"`, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtopTool",
+      "typeVersion": 1,
+      "position": [-32, 320],
+      "id": "462d36b0-3bba-463d-9767-038583826d42",
+      "name": "Typing Tool",
+      "credentials": {
+        "airtopApi": {
+          "id": "YOUR_AIRTOP_CREDENTIAL_ID",
+          "name": "Airtop API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "interaction",
+        "sessionId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Session_ID', \"the `sessionId` returned by `Start_Browser` agent\", 'string') }}",
+        "windowId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Window_ID', \"the `windowId` returned by `Start_Browser` agent\", 'string') }}",
+        "elementDescription": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Element_Description', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtopTool",
+      "typeVersion": 1,
+      "position": [112, 320],
+      "id": "3019189d-8b62-48a7-ac77-26afcba5a28b",
+      "name": "Clicking Tool",
+      "credentials": {
+        "airtopApi": {
+          "id": "YOUR_AIRTOP_CREDENTIAL_ID",
+          "name": "Airtop API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "extraction",
+        "sessionId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Session_ID', \"the `sessionId` returned by `Start_Browser` agent\", 'string') }}",
+        "windowId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Window_ID', \"the `windowId` returned by `Start_Browser` agent\", 'string') }}",
+        "prompt": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtopTool",
+      "typeVersion": 1,
+      "position": [272, 320],
+      "id": "151b95a3-716d-4210-80bc-be0b1006934d",
+      "name": "Query Tool",
+      "credentials": {
+        "airtopApi": {
+          "id": "YOUR_AIRTOP_CREDENTIAL_ID",
+          "name": "Airtop API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "window",
+        "operation": "load",
+        "sessionId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Session_ID', \"the `sessionId` returned by `Start_Browser` agent\", 'string') }}",
+        "windowId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Window_ID', \"the `windowId` returned by `Start_Browser` agent\", 'string') }}",
+        "url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtopTool",
+      "typeVersion": 1,
+      "position": [400, 320],
+      "id": "0000b2e4-0e40-41ce-969a-f0406cc8fe39",
+      "name": "Load URL tool",
+      "credentials": {
+        "airtopApi": {
+          "id": "YOUR_AIRTOP_CREDENTIAL_ID",
+          "name": "Airtop API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "terminate",
+        "sessionId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Session_ID', \"the `sessionId` returned by `Start_Browser` agent\", 'string') }}"
+      },
+      "type": "n8n-nodes-base.airtopTool",
+      "typeVersion": 1,
+      "position": [544, 320],
+      "id": "cd8eeee9-8cec-456f-90d2-4dca924b3e46",
+      "name": "Terminate a session in Airtop",
+      "credentials": {
+        "airtopApi": {
+          "id": "YOUR_AIRTOP_CREDENTIAL_ID",
+          "name": "Airtop API"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [-320, 320],
+      "id": "cda4ee97-f4f7-40fd-940a-416a95f88901",
+      "name": "Think"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create browser": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Typing Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clicking Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load URL tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Terminate a session in Airtop": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}
